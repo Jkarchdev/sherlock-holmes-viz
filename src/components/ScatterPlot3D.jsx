@@ -1,5 +1,5 @@
 import { Canvas, useFrame } from '@react-three/fiber'
-import { OrbitControls, Text, Line } from '@react-three/drei'
+import { OrbitControls, Text, Line, useTexture } from '@react-three/drei'
 import { useRef, useState } from 'react'
 import * as THREE from 'three'
 import { stories } from '../data/stories'
@@ -11,7 +11,7 @@ const mw = (v) => (v / 10) * 8 - 4
 function CubeFrame() {
   const lo = mw(0)  // -4
   const hi = mw(10) // +4
-  const color = '#374151'
+  const color = '#5C4420'   // warm bronze
   const lw = 1.5
 
   const edges = [
@@ -45,7 +45,7 @@ function CubeFrame() {
 function GridFaces() {
   const lo = mw(0)
   const hi = mw(10)
-  const color = '#1F2937'
+  const color = '#251A0C'   // very dark warm brown
   const lw = 0.6
   const ticks = [2, 4, 6, 8]
 
@@ -78,33 +78,33 @@ function AxisLabels() {
       <Text
         position={[mid, lo - 0.85, lo - 0.6]}
         fontSize={0.36}
-        color="#9CA3AF"
+        color="#8C6D3A"
         anchorX="center"
         anchorY="middle"
         outlineWidth={0.03}
-        outlineColor="#030712"
+        outlineColor="#0B0906"
       >
         Reliability →
       </Text>
       <Text
         position={[lo - 1.3, mid, lo - 0.4]}
         fontSize={0.36}
-        color="#9CA3AF"
+        color="#8C6D3A"
         anchorX="center"
         anchorY="middle"
         outlineWidth={0.03}
-        outlineColor="#030712"
+        outlineColor="#0B0906"
       >
         Ethics →
       </Text>
       <Text
         position={[lo - 0.8, lo - 0.85, mid]}
         fontSize={0.36}
-        color="#9CA3AF"
+        color="#8C6D3A"
         anchorX="center"
         anchorY="middle"
         outlineWidth={0.03}
-        outlineColor="#030712"
+        outlineColor="#0B0906"
       >
         Trustworthiness →
       </Text>
@@ -114,13 +114,13 @@ function AxisLabels() {
         const p = mw(t)
         return (
           <group key={t}>
-            <Text position={[p, lo - 0.4, lo - 0.1]} fontSize={0.2} color="#6B7280" anchorX="center">
+            <Text position={[p, lo - 0.4, lo - 0.1]} fontSize={0.2} color="#5C4020" anchorX="center">
               {t}
             </Text>
-            <Text position={[lo - 0.5, p, lo - 0.1]} fontSize={0.2} color="#6B7280" anchorX="center">
+            <Text position={[lo - 0.5, p, lo - 0.1]} fontSize={0.2} color="#5C4020" anchorX="center">
               {t}
             </Text>
-            <Text position={[lo - 0.1, lo - 0.4, p]} fontSize={0.2} color="#6B7280" anchorX="center">
+            <Text position={[lo - 0.1, lo - 0.4, p]} fontSize={0.2} color="#5C4020" anchorX="center">
               {t}
             </Text>
           </group>
@@ -215,13 +215,38 @@ function StoryOrb({ story, isSelected, onClick }) {
   )
 }
 
+// ─── Sherlock image plane against the left face of the cube ──────────────────
+function SherlockPlane() {
+  const texture = useTexture('/sherlock.png')
+  const lo = mw(0)  // -4
+
+  // Positioned just inside the back face (z = lo), facing into the cube
+  // This is the wall with Reliability along the bottom and Ethics along the left
+  return (
+    <mesh
+      position={[0, 0, lo + 0.02]}
+      rotation={[0, 0, 0]}
+    >
+      <planeGeometry args={[8, 8]} />
+      <meshBasicMaterial
+        map={texture}
+        transparent
+        opacity={0.65}
+        side={THREE.DoubleSide}
+        depthWrite={false}
+      />
+    </mesh>
+  )
+}
+
 // ─── Inner scene (lives inside Canvas) ───────────────────────────────────────
 function Scene({ selectedStory, onSelectStory, autoRotate }) {
   return (
     <>
-      <color attach="background" args={['#030712']} />
-      <ambientLight intensity={0.25} />
-      <directionalLight position={[10, 14, 8]} intensity={0.55} />
+      <color attach="background" args={['#0B0906']} />
+      <fog attach="fog" args={['#0B0906', 18, 38]} />
+      <ambientLight intensity={0.5} color="#F5DEB3" />
+      <directionalLight position={[10, 14, 8]} intensity={0.8} color="#FFF8E7" />
 
       <OrbitControls
         autoRotate={autoRotate}
@@ -236,6 +261,7 @@ function Scene({ selectedStory, onSelectStory, autoRotate }) {
       <CubeFrame />
       <GridFaces />
       <AxisLabels />
+      <SherlockPlane />
 
       {stories.map((story) => (
         <StoryOrb
